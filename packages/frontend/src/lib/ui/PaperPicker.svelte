@@ -110,16 +110,17 @@
 					{/if}
 				</div>
 
-				<!-- RIGHT 60%: full paper image -->
+				<!-- RIGHT 60%: the image IS the select button (hover shows prompt, click selects) -->
 				<div class="right">
 					<button
 						type="button"
 						class="frame"
 						class:active={i === idx}
 						aria-pressed={i === idx}
-						onclick={() => goto(i)}
+						onclick={choose}
 					>
 						<img class="sheet-img" src={paper.img} alt={paper.name} draggable="false" />
+						<span class="hover-prompt">就用此笺 · {paper.name} →</span>
 					</button>
 				</div>
 			</section>
@@ -133,25 +134,21 @@
 			<span class="tot">/ {String(PAPERS.length).padStart(2, '0')}</span>
 		</div>
 
-		<div class="dots">
-			{#each PAPERS as paper, i (paper.id)}
-				<button
-					type="button"
-					class="dot"
-					class:active={i === idx}
-					aria-label={`第 ${i + 1} 款 ${paper.name}`}
-					onclick={() => goto(i)}
-				></button>
-			{/each}
-		</div>
+			<div class="dots">
+				{#each PAPERS as paper, i (paper.id)}
+					<button
+						type="button"
+						class="dot"
+						class:active={i === idx}
+						aria-label={`第 ${i + 1} 款 ${paper.name}`}
+						onclick={() => goto(i)}
+					></button>
+				{/each}
+			</div>
+		</footer>
+	</div>
 
-		<button type="button" class="choose" onclick={choose}>
-			就用此笺 · {current.name} →
-		</button>
-	</footer>
-</div>
-
-<style>
+	<style>
 	.viewport {
 		position: fixed;
 		inset: 0;
@@ -280,6 +277,7 @@
 		border: none;
 		background: transparent;
 		cursor: pointer;
+		position: relative;
 		transition: transform 400ms ease, filter 400ms ease;
 	}
 
@@ -289,6 +287,36 @@
 	}
 	.frame.active {
 		animation: float 5s ease-in-out infinite;
+	}
+
+	/* hover: lift + selected look, show the "就用此笺" prompt */
+	.frame:hover {
+		filter: none;
+		transform: scale(1.02);
+		box-shadow: 0 0 0 3px var(--ui-clr-primary);
+		border-radius: var(--ui-border-radius);
+	}
+
+	.hover-prompt {
+		position: absolute;
+		bottom: 1rem;
+		left: 50%;
+		transform: translateX(-50%) translateY(0.5rem);
+		padding: 0.35rem 1.2rem;
+		background: var(--ui-clr-primary);
+		color: #fff8ec;
+		font-family: var(--ui-font-hand);
+		font-size: 1.2rem;
+		border-radius: var(--ui-border-radius);
+		white-space: nowrap;
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 250ms ease, transform 250ms ease;
+		z-index: 2;
+	}
+	.frame:hover .hover-prompt {
+		opacity: 1;
+		transform: translateX(-50%) translateY(0);
 	}
 
 	.sheet-img {
@@ -357,23 +385,6 @@
 		width: 1.5rem;
 		border-radius: 9999px;
 		background: var(--ui-clr-primary);
-	}
-
-	.choose {
-		padding: 0.5rem 1.6rem;
-		border: 2px solid var(--ui-clr-primary);
-		border-radius: var(--ui-border-radius);
-		background: var(--ui-clr-primary);
-		color: #fff8ec;
-		font-family: var(--ui-font-hand);
-		font-size: 1.25rem;
-		cursor: pointer;
-		transition: var(--ui-anim);
-		white-space: nowrap;
-	}
-	.choose:hover {
-		background: var(--ui-clr-primary-alt);
-		border-color: var(--ui-clr-primary-alt);
 	}
 
 	@media screen and (max-width: 40rem) {

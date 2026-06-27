@@ -59,11 +59,11 @@ export const PAPERS: Paper[] = [
 	},
 	{
 		id: 'brown-bird',
-		name: '花鸟笺',
+		name: '萌犬笺',
 		img: '/papers/paper-3-brown-bird.png',
 		textColor: '#3a2e1f',
 		direction: 'horizontal',
-		theme: '浅棕勾边，水墨花鸟栖于纸上。',
+		theme: '浅棕勾边，可爱小狗栖于纸上。',
 		write: [{ x: 19.8, y: 24, w: 57.7, h: 56.9 }],
 		avoid: [
 			{ x: 26.7, y: 64.5, w: 11.6, h: 1.6 },
