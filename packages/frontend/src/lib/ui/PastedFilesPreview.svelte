@@ -12,7 +12,9 @@
 	let previewUrls: string[] = $state([])
 
 	$effect(() => {
-		const urls = files.map((f) => URL.createObjectURL(new Blob([f.contents], { type: f.type })))
+		const urls = files.map((f) =>
+			URL.createObjectURL(new Blob([f.contents as unknown as BlobPart], { type: f.type })),
+		)
 		previewUrls = urls
 		return () => {
 			for (const url of urls) URL.revokeObjectURL(url)

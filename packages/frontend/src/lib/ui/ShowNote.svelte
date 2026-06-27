@@ -18,6 +18,7 @@
 	import prettyBytes from 'pretty-bytes'
 	import { t } from 'svelte-intl-precompile'
 
+	import PaperSheet from '$lib/ui/PaperSheet.svelte'
 	import Button from '$lib/ui/Button.svelte'
 	import { copy } from '$lib/utils'
 	import type { FileDTO, NotePublic } from 'cryptgeon/shared'
@@ -55,9 +56,7 @@
 <p class="error-text">{@html $t('show.warning_will_not_see_again')}</p>
 <div data-testid="result">
 	{#if note.meta.type === 'text'}
-		<div class="note">
-			{note.contents}
-		</div>
+		<PaperSheet paper={note.meta.paper} text={note.contents} />
 		<Button onclick={() => copy(note.contents)}>{$t('common.copy_clipboard')}</Button>
 
 		{#if links && links.length}
@@ -83,7 +82,9 @@
 			{#if file.type.startsWith('image/')}
 				{#key file.name}
 					<img
-						src={URL.createObjectURL(new File([file.contents], file.name, { type: file.type }))}
+						src={URL.createObjectURL(
+							new File([file.contents as unknown as BlobPart], file.name, { type: file.type }),
+						)}
 						alt={file.name}
 						class="preview"
 					/>
@@ -95,18 +96,7 @@
 </div>
 
 <style>
-	.note {
-		width: 100%;
-		margin: 0;
-		padding: 0;
-		border: 2px solid var(--ui-bg-1);
-		outline: none;
-		padding: 0.5rem;
-		white-space: pre;
-		overflow: auto;
-		margin-bottom: 0.5rem;
-	}
-
+	/* PaperSheet handles the text-note look; these cover the file cards. */
 	.note b {
 		cursor: pointer;
 		white-space: nowrap;
@@ -114,10 +104,14 @@
 		text-overflow: ellipsis;
 	}
 
+	/* File cards keep the bordered-box look */
 	.note.file {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
+		width: 100%;
+		margin: 0 0 0.5rem 0;
+		border: 2px solid var(--ui-bg-1);
+		border-radius: var(--ui-border-radius);
+		outline: none;
+		padding: 0.5rem;
 	}
 
 	.note.file small {
@@ -145,7 +139,7 @@
 		max-width: 100%;
 		max-height: 60vh;
 		margin-bottom: 0.5rem;
-		border-radius: 0.25rem;
+		border-radius: var(--ui-border-radius);
 		border: 2px solid var(--ui-bg-1);
 	}
 </style>

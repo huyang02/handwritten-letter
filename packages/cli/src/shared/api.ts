@@ -3,6 +3,12 @@ import type { KeyData, TypedArray } from 'occulto'
 export type NoteMeta = {
   type: 'text' | 'file'
   derivation?: KeyData
+  /**
+   * Sender-chosen stationery paper id (see frontend src/lib/papers.ts).
+   * Stored in plain meta (like `type`) — it is not secret, so no need to
+   * encrypt. Omitting it falls back to the default paper on the reader side.
+   */
+  paper?: string
 }
 
 export type Note = {

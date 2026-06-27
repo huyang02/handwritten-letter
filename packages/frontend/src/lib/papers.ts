@@ -1,0 +1,112 @@
+/**
+ * Stationery paper definitions — single source of truth, data-driven.
+ *
+ * Each paper stores the EXACT regions the user drew on the /tune page:
+ *   - write : rectangles (in % of paper width/height) where text may appear
+ *   - avoid : rectangles where text must NOT appear (ornaments, paintings)
+ *   - lines : horizontal ruling positions (% of height) → derive line pitch
+ *             (empty for plain papers → use comfortable default)
+ *   - direction : horizontal (ltr) or vertical (rtl 古书式)
+ *
+ * All coordinates are % so the layout is identical at any display size.
+ * The renderer (PaperSheet) places text strictly within `write`, never in
+ * `avoid`, using `lines` (or a default) for line spacing.
+ */
+export type PaperId = 'cream' | 'purple-star' | 'brown-bird' | 'brown-branch'
+export type PaperDirection = 'horizontal' | 'vertical'
+
+export type Rect = { x: number; y: number; w: number; h: number }
+
+export type Paper = {
+	id: PaperId
+	name: string
+	img: string
+	textColor: string
+	direction: PaperDirection
+	theme: string
+	/** writing regions (text flows through them in order) */
+	write: Rect[]
+	/** regions text must avoid (ornaments/paintings) */
+	avoid: Rect[]
+	/** ruling line y-positions (% of height); empty = use default pitch */
+	lines: number[]
+}
+
+export const DEFAULT_PAPER: PaperId = 'cream'
+
+export const PAPERS: Paper[] = [
+	{
+		id: 'cream',
+		name: '素笺',
+		img: '/papers/paper-1-cream.png',
+		textColor: '#3a2e1f',
+		direction: 'horizontal',
+		theme: '净纸无饰，留白如初。',
+		write: [{ x: 10.6, y: 7.8, w: 79.2, h: 85 }],
+		avoid: [],
+		lines: [],
+	},
+	{
+		id: 'purple-star',
+		name: '星笺',
+		img: '/papers/paper-2-purple-star.png',
+		textColor: '#3a2e1f',
+		direction: 'horizontal',
+		theme: '淡紫框缘，星叶缀角，清雅含蓄。',
+		write: [{ x: 13.8, y: 11.9, w: 73.4, h: 80.2 }],
+		avoid: [],
+		lines: [16.8, 22.5, 27.9, 33.4, 39.2, 44.7, 50, 55.8, 61.4, 66.8, 72.4, 78.2, 83.6, 89],
+	},
+	{
+		id: 'brown-bird',
+		name: '花鸟笺',
+		img: '/papers/paper-3-brown-bird.png',
+		textColor: '#3a2e1f',
+		direction: 'horizontal',
+		theme: '浅棕勾边，水墨花鸟栖于纸上。',
+		write: [{ x: 19.8, y: 24, w: 57.7, h: 56.9 }],
+		avoid: [
+			{ x: 26.7, y: 64.5, w: 11.6, h: 1.6 },
+			{ x: 21.3, y: 64.3, w: 17.9, h: 19.4 },
+			{ x: 18.1, y: 64.7, w: 20.7, h: 18.4 },
+		],
+		lines: [],
+	},
+	{
+		id: 'brown-branch',
+		name: '枝桠笺',
+		img: '/papers/paper-4-brown-branch.webp',
+		textColor: '#3a2e1f',
+		direction: 'vertical',
+		theme: '枝桠斜出，墨痕疏淡，竖排古意。',
+		write: [{ x: 14.7, y: 12.4, w: 70.5, h: 75.3 }],
+		avoid: [{ x: 58.9, y: 64.3, w: 27.6, h: 24.2 }],
+		lines: [],
+	},
+]
+
+/** Plain background used by the whole site behind content. */
+export const SITE_BG = '/papers/background.jpg'
+
+/** Plum-blossom texture used as the writing input box backdrop. */
+export const INPUT_BG = '/papers/plum-blossom.webp'
+
+/** Resolve a stored id back to a Paper, falling back to the default. */
+export function getPaper(id: string | undefined | null): Paper {
+	return PAPERS.find((p) => p.id === id) ?? PAPERS.find((p) => p.id === DEFAULT_PAPER)!
+}
+
+/**
+ * Short, evocative letter-writing vignettes. One is picked at random to fade
+ * in beside the sheet on the pick-a-paper page.
+ */
+export const LETTER_STORIES: string[] = [
+	'见字如晤。窗外又落了一夜的雨，不知远方近来可好？',
+	'展信佳。提笔半晌，竟不知从何说起，唯念故人安。',
+	'纸短情长，所言不及万一。愿君加餐食，岁岁常相见。',
+	'一别数载，梦中常见旧时庭院。今寄数字，聊表寸心。',
+	'山高水长，各自珍重。他日重逢，再把酒言欢。',
+	'寒夜灯下，研墨展笺。千言万语，皆付此一纸。',
+	'春去秋来，又是一年。遥祝安康，勿念。',
+	'此心耿耿，欲言又止。且将心事，尽付鸿雁。',
+]

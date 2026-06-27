@@ -1,21 +1,22 @@
 <script lang="ts" module>
 	import { writable } from 'svelte/store'
 
-	const themes = ['dark', 'light', 'auto'] as const
+	const themes = ['dark', 'light'] as const
 	type Theme = (typeof themes)[number]
 
 	const NextTheme: Record<Theme, Theme> = {
-		auto: 'light',
 		light: 'dark',
-		dark: 'auto',
+		dark: 'light',
 	}
 
 	function init(): Theme {
 		if (typeof window !== 'undefined') {
 			const saved = window.localStorage.getItem('theme') as Theme
 			if (themes.includes(saved)) return saved
+			// no manual choice yet -> follow the system preference
+			return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 		}
-		return 'auto'
+		return 'light'
 	}
 
 	export const theme = writable<Theme>(init())

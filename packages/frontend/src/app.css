@@ -1,52 +1,81 @@
 @import '@fontsource/fira-mono';
+@import '@fontsource/caveat';
 
 * {
 	box-sizing: border-box;
 }
 
 :root {
-	font-family: 'Fira Mono', monospace;
+	/*
+	 * Default font is the handwriting stack so body copy reads like a letter.
+	 * Latin glyphs -> Caveat (casual cursive); CJK glyphs -> Zhi Mang Xing (毛笔行书).
+	 * Monospace UI elements (links, passwords, qr, code) re-declare Fira Mono below.
+	 */
+	font-family: var(--ui-font-hand);
 
-	--ui-bg-0: #111;
-	--ui-bg-0-85: #111111d9;
-	--ui-bg-1: #333;
-	--ui-bg-2: #444;
-	--ui-text-0: #fefefe;
-	--ui-text-1: #eee;
-	--ui-clr-primary: hsl(186, 65%, 55%);
-	--ui-clr-primary-alt: hsl(186, 85%, 35%);
-	--ui-clr-error: hsl(357, 77%, 51%);
-	--ui-clr-error-alt: hsl(357, 87%, 41%);
+	/*
+	 * Handwriting font stack.
+	 * Caveat covers Latin glyphs (casual cursive handwriting).
+	 * Zhi Mang Xing covers CJK glyphs (毛笔行书 / brush semi-cursive).
+	 * Browser picks the font that has a glyph for each character.
+	 */
+	--ui-font-hand: 'Caveat', 'Zhi Mang Xing', 'Fira Mono', cursive;
 
+	/* ---- 古风水墨 / stationery palette ---- */
+	/* Light (default): aged cream paper + ink-brown text + cinnabar seal red */
+	--ui-bg-0: #e1dbcf; /* 米黄做旧纸 (sampled from paper-1: RGB 225,219,207) */
+	--ui-bg-0-85: #e1dbcfd9;
+	--ui-bg-1: #d4c9b3; /* 略深做旧 — cards / inputs */
+	--ui-bg-2: #b8a98a; /* 边框 / dividers */
+	--ui-text-0: #3a2e1f; /* 深褐墨色 */
+	--ui-text-1: #5c4a32; /* 中褐 */
+	--ui-clr-primary: #9c3a2e; /* 朱砂红 / 印章红 */
+	--ui-clr-primary-alt: #7a2d24; /* 深朱砂 — hover */
+	--ui-clr-error: #9c3a2e; /* reuse seal red for errors */
+	--ui-clr-error-alt: #7a2d24;
+
+	--ui-border-radius: 4px;
 	--ui-anim: all 150ms ease;
 }
 
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: dark) {
 	:root {
-		--ui-bg-0: #fefefe;
-		--ui-bg-0-85: #fefefed9;
-		--ui-bg-1: #eee;
-		--ui-bg-2: #e2e2e2;
-		--ui-text-0: #111;
-		--ui-text-1: #333;
+		--ui-bg-0: #2a211a; /* 墨夜深褐 */
+		--ui-bg-0-85: #2a211ad9;
+		--ui-bg-1: #3a2e22;
+		--ui-bg-2: #5c4a32;
+		--ui-text-0: #f0e6d2; /* 暖白 */
+		--ui-text-1: #d4c9b3;
+		--ui-clr-primary: #c25a4a; /* 提亮朱砂 for dark */
+		--ui-clr-primary-alt: #9c3a2e;
+		--ui-clr-error: #c25a4a;
+		--ui-clr-error-alt: #9c3a2e;
 	}
 }
 
 :root[theme='dark'] {
-	--ui-bg-0: #111 !important;
-	--ui-bg-0-85: #111111d9 !important;
-	--ui-bg-1: #333 !important;
-	--ui-bg-2: #444 !important;
-	--ui-text-0: #fefefe !important;
-	--ui-text-1: #eee !important;
+	--ui-bg-0: #2a211a !important;
+	--ui-bg-0-85: #2a211ad9 !important;
+	--ui-bg-1: #3a2e22 !important;
+	--ui-bg-2: #5c4a32 !important;
+	--ui-text-0: #f0e6d2 !important;
+	--ui-text-1: #d4c9b3 !important;
+	--ui-clr-primary: #c25a4a !important;
+	--ui-clr-primary-alt: #9c3a2e !important;
+	--ui-clr-error: #c25a4a !important;
+	--ui-clr-error-alt: #9c3a2e !important;
 }
 :root[theme='light'] {
-	--ui-bg-0: #fefefe !important;
-	--ui-bg-0-85: #fefefed9 !important;
-	--ui-bg-1: #eee !important;
-	--ui-bg-2: #e2e2e2 !important;
-	--ui-text-0: #111 !important;
-	--ui-text-1: #333 !important;
+	--ui-bg-0: #e1dbcf !important;
+	--ui-bg-0-85: #e1dbcfd9 !important;
+	--ui-bg-1: #d4c9b3 !important;
+	--ui-bg-2: #b8a98a !important;
+	--ui-text-0: #3a2e1f !important;
+	--ui-text-1: #5c4a32 !important;
+	--ui-clr-primary: #9c3a2e !important;
+	--ui-clr-primary-alt: #7a2d24 !important;
+	--ui-clr-error: #9c3a2e !important;
+	--ui-clr-error-alt: #7a2d24 !important;
 }
 
 .error-text {
@@ -56,8 +85,31 @@
 body {
 	min-height: 100vh;
 	margin: 0;
-	background-color: var(--ui-bg-0);
+	/*
+	 * Full-site background: aged ink-wash paper image with a translucent paper
+	 * overlay so foreground content stays legible. The overlay color follows
+	 * the theme token, so light/dark both tint correctly.
+	 */
+	background-image: linear-gradient(var(--ui-bg-0-85), var(--ui-bg-0-85)),
+		url('/papers/background.jpg');
+	background-size: cover;
+	background-position: center;
+	background-attachment: fixed;
+	background-repeat: no-repeat;
 	color: var(--ui-text-0);
+	font-size: 18px;
+	line-height: 1.7;
+}
+
+/* Links, passwords, qr, code keep Fira Mono for alignment & legibility */
+a,
+input,
+textarea,
+button,
+code,
+kbd,
+samp {
+	font-family: 'Fira Mono', monospace;
 }
 
 a {
@@ -76,12 +128,20 @@ a:hover {
 	border-color: var(--ui-text-0);
 }
 
+/* Handwriting inputs (the note textarea) opt back into the handwriting stack */
+input.hand,
+textarea.hand {
+	font-family: var(--ui-font-hand);
+	font-size: 22px;
+	line-height: 1.9;
+}
+
 input,
 textarea,
 button {
 	appearance: none;
 	-webkit-appearance: none;
-	border-radius: 0;
+	border-radius: var(--ui-border-radius);
 	transition: var(--ui-anim);
 	font-family: inherit;
 	font-size: inherit;
@@ -107,6 +167,7 @@ fieldset {
 	min-height: min(calc(100vh - 30rem), 20rem);
 	margin: 0;
 	border: 2px solid var(--ui-bg-1);
+	border-radius: var(--ui-border-radius);
 	resize: vertical;
 	outline: none;
 	padding: 0.5rem;

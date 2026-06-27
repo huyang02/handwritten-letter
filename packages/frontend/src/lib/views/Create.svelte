@@ -11,9 +11,12 @@
 	import Loader from '$lib/ui/Loader.svelte'
 	import MaxSize from '$lib/ui/MaxSize.svelte'
 	import PastedFilesPreview from '$lib/ui/PastedFilesPreview.svelte'
+	import PaperPicker from '$lib/ui/PaperPicker.svelte'
+	import PaperSheet from '$lib/ui/PaperSheet.svelte'
 	import Result, { type NoteResult } from '$lib/ui/NoteResult.svelte'
 	import Switch from '$lib/ui/Switch.svelte'
 	import TextArea from '$lib/ui/TextArea.svelte'
+	import { DEFAULT_PAPER, INPUT_BG, getPaper, type PaperId } from '$lib/papers'
 	import { Adapters, API, PayloadToLargeError, type FileDTO, type Note } from 'cryptgeon/shared'
 
 	let note: Note = $state({
@@ -31,6 +34,15 @@
 	let description = $state('')
 	let loading: string | null = $state(null)
 	let isPasting = $state(false)
+	let paper: PaperId = $state(DEFAULT_PAPER)
+	let activePaper = $derived(getPaper(paper))
+	// Two-step flow for text notes: 0 = pick paper, 1 = write. File mode skips picking.
+	let step = $state(0)
+
+	// Reset to pick-paper whenever switching to text mode
+	$effect(() => {
+		if (!isFile) step = 0
+	})
 
 	$effect(() => {
 		if (!advanced) {
@@ -130,6 +142,8 @@
 				meta: note.meta,
 			}
 			if (derived) data.meta.derivation = derived[1]
+			// Only attach the paper for text notes — it's how the letter is shown.
+			if (!isFile) data.meta.paper = paper
 			if (isFile) {
 				if (files.length === 0) throw new EmptyContentError()
 				data.contents = await Adapters.Files.encrypt(files, key)
@@ -164,6 +178,21 @@
 
 {#if result}
 	<Result {result} />
+{:else if !isFile && step === 0}
+	<p>
+		{@html $status?.theme_text || $t('home.intro')}
+	</p>
+	<PaperPicker bind:value={paper} onselect={() => (step = 1)} />
+	<div class="mode-row">
+		{#if $status?.allow_files}
+			<Switch
+				data-testid="switch-file"
+				class="file"
+				label={$t('common.file')}
+				bind:value={isFile}
+			/>
+		{/if}
+	</div>
 {:else}
 	<p>
 		{@html $status?.theme_text || $t('home.intro')}
@@ -180,12 +209,28 @@
 				{#if isFile}
 					<FileUpload data-testid="file-upload" label={$t('common.file')} bind:files />
 				{:else}
+					<div class="write-head">
+						<small class="chosen">已选 · {activePaper.name}</small>
+						<button type="button" class="re-pick" onclick={() => (step = 0)}>换信纸</button>
+					</div>
 					<TextArea
 						data-testid="text-field"
+						class="hand plum-input"
 						label={$t('common.note')}
 						bind:value={note.contents}
-						placeholder="..."
+						placeholder="…… 落笔成书 ……"
+						style="background-image:url('{INPUT_BG}');background-size:cover;background-position:center;background-blend-mode:soft-light;background-color:rgba(255,253,245,0.7);"
 					/>
+					{#if note.contents}
+						<div class="live-preview">
+							<small class="preview-label">预览 · {activePaper.name}</small>
+							<PaperSheet paper={paper} text={note.contents} />
+							<div class="more-hint" aria-hidden="true">
+								<span>︿</span>
+								<small>下方仍有纸</small>
+							</div>
+						</div>
+					{/if}
 				{/if}
 
 				<PastedFilesPreview bind:files />
@@ -252,6 +297,86 @@
 	.paste-indicator {
 		position: relative;
 		min-height: 200px;
+	}
+
+	/* Live preview: input on top, the chosen sheet rendering the text below */
+	.live-preview {
+		margin-top: 1rem;
+	}
+
+	.preview-label {
+		display: block;
+		font-family: 'Fira Mono', monospace;
+		font-size: 0.75rem;
+		letter-spacing: 0.2em;
+		color: var(--ui-text-1);
+		margin-bottom: 0.4rem;
+	}
+
+	/* "more paper below" cue so the sheet doesn't look cut off */
+	.more-hint {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.1rem;
+		margin-top: -0.4rem;
+		color: var(--ui-text-1);
+		opacity: 0.7;
+	}
+	.more-hint span {
+		font-size: 1.2rem;
+		line-height: 1;
+		animation: bob 2s ease-in-out infinite;
+	}
+	.more-hint small {
+		font-family: 'Fira Mono', monospace;
+		font-size: 0.65rem;
+		letter-spacing: 0.15em;
+	}
+	@keyframes bob {
+		0%,
+		100% {
+			transform: translateY(0);
+		}
+		50% {
+			transform: translateY(3px);
+		}
+	}
+
+	/* pick-paper step: small mode switch row below the picker */
+	.mode-row {
+		display: flex;
+		justify-content: center;
+		margin-top: 1.5rem;
+	}
+
+	/* write step: header showing chosen paper + repick button */
+	.write-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-bottom: 0.5rem;
+	}
+
+	.chosen {
+		font-family: var(--ui-font-hand);
+		font-size: 1.2rem;
+		color: var(--ui-text-1);
+	}
+
+	.re-pick {
+		font-family: var(--ui-font-hand);
+		font-size: 1.05rem;
+		color: var(--ui-clr-primary);
+		background: transparent;
+		border: 1px solid var(--ui-bg-2);
+		border-radius: var(--ui-border-radius);
+		padding: 0.15rem 0.8rem;
+		cursor: pointer;
+		transition: var(--ui-anim);
+	}
+	.re-pick:hover {
+		border-color: var(--ui-clr-primary);
 	}
 
 	.pasting-overlay {

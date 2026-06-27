@@ -29,6 +29,7 @@
 		"vite": "^8.0.14"
 	},
 	"dependencies": {
+		"@fontsource/caveat": "^5.2.8",
 		"@fontsource/fira-mono": "^5.2.7",
 		"cryptgeon": "workspace:*",
 		"occulto": "^2.0.6",
