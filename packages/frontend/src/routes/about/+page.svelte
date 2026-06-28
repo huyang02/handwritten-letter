@@ -72,4 +72,18 @@
 		line-height: 1.9;
 		color: var(--ui-text-1);
 	}
+
+	/* code tags in about are descriptive (not real code) -> keep handwriting */
+	code {
+		font-family: var(--ui-font-hand);
+		font-size: 1.05em;
+		color: var(--ui-clr-primary);
+	}
+
+	/* links in about are inline prose -> handwriting, not monospace */
+	a {
+		font-family: var(--ui-font-hand);
+		font-size: 1.2rem;
+		color: var(--ui-clr-primary);
+	}
 </style>

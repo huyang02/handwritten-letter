@@ -185,4 +185,11 @@
 	b {
 		color: var(--ui-text-0);
 	}
+
+	/* code in help is descriptive -> handwriting, not monospace */
+	.modal :global(code) {
+		font-family: var(--ui-font-hand);
+		font-size: 1.05em;
+		color: var(--ui-clr-primary);
+	}
 </style>
