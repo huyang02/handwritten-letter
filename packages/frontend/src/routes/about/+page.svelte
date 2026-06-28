@@ -1,73 +1,40 @@
 <script lang="ts">
-	import { status } from '$lib/stores/status'
 	import AboutParagraph from '$lib/ui/AboutParagraph.svelte'
 </script>
 
 <svelte:head>
-	<title>About</title>
+	<title>关于 · 一瞬筏</title>
 </svelte:head>
 
 <section class="content">
-	<h1>About</h1>
+	<h1>关于 一瞬筏</h1>
 
 	<p>
-		<i>cryptgeon</i> is a secure, open source sharing note / file service inspired by
-		<a href="https://privnote.com"><i>PrivNote</i></a>.
+		<i>一瞬筏</i> 是一个阅后即焚的加密书信分享服务——把你想说的话写在古风信纸上，像寄出一封手写信。
+		参考自开源项目 <a href="https://github.com/cupcakearmy/cryptgeon" target="_blank" rel="noopener noreferrer"><i>Cryptgeon</i></a>。
 	</p>
 
-	<AboutParagraph title="how does it work?">
+	<AboutParagraph title="它是如何工作的">
 		<span>
-			each note has a generated <code>id (256bit)</code> and <code>key 256(bit)</code>. The
-			<code>id</code>
-			is used to save & retrieve the note. the note is then encrypted with aes in gcm mode on the client
-			side with the <code>key</code> and then sent to the server. data is stored in memory and never
-			persisted to disk. the server never sees the encryption key and cannot decrypt the contents of
-			the notes even if it tried to.
+			每封信都有一把随机生成的 <code>密钥（256位）</code>。信件内容在<strong>你的浏览器里加密</strong>后才发送到服务器，
+			数据只存在内存中，<strong>从不落盘</strong>。服务器永远看不到密钥，也无法解开信件内容。
+			收信人打开链接时，密钥留在链接的 <code>#</code> 片段里（不会上传服务器），在本地解密呈现。
 		</span>
 	</AboutParagraph>
 
-	<AboutParagraph title="features">
+	<AboutParagraph title="特性">
 		<ul>
-			<li>server cannot decrypt contents due to client side encryption</li>
-			<li>view and time constraints</li>
-			<li>in memory, no persistence</li>
+			<li>客户端 AES 加密，服务器无法解读内容</li>
+			<li>可设定查看次数 / 有效时间，阅后即焚</li>
+			<li>仅在内存中存储，服务重启即清除</li>
+			<li>古风手写信纸，横竖排版随心</li>
 		</ul>
 	</AboutParagraph>
 
-	<AboutParagraph title="tech stack">
+	<AboutParagraph title="致谢">
 		<span>
-			the backend is written in rust and the frontend is svelte and typescript.
-			<br />
-			you are welcomed to check & audit the
-			<a href="https://github.com/cupcakearmy/cryptgeon" target="_blank" rel="noopener noreferrer">
-				source code</a
-			>.
-		</span>
-	</AboutParagraph>
-
-	<AboutParagraph title="translations">
-		<span
-			>translations are managed on <a
-				href="https://lokalise.com/"
-				target="_blank"
-				rel="noopener noreferrer">Lokalise</a
-			>, which granted an open source license to use the paid version. If you are interested in
-			helping translating don't hesitate to contact me!
-		</span>
-	</AboutParagraph>
-
-	<AboutParagraph title="attribution">
-		<span>
-			icons made by <a href="https://www.freepik.com" title="Freepik">freepik</a> from
-			<a href="https://www.flaticon.com/" title="Flaticon">www.flaticon.com</a>
-		</span>
-	</AboutParagraph>
-
-	<AboutParagraph title="version">
-		<span>
-			{#if $status}
-				<code>v{$status.version}</code>
-			{/if}
+			本项目基于开源项目 <a href="https://github.com/cupcakearmy/cryptgeon" target="_blank" rel="noopener noreferrer">Cryptgeon</a> 改编，
+			感谢原作者 cupcakearmy 的开源精神。
 		</span>
 	</AboutParagraph>
 </section>
@@ -80,10 +47,29 @@
 		gap: 2rem;
 	}
 
+	h1 {
+		font-family: var(--ui-font-hand);
+		font-size: 2.6rem;
+		font-weight: normal;
+		color: var(--ui-text-0);
+		margin: 0;
+	}
+
+	p {
+		font-family: var(--ui-font-hand);
+		font-size: 1.25rem;
+		line-height: 1.8;
+		color: var(--ui-text-1);
+	}
+
 	ul {
 		margin: 0;
 		padding: 0;
-		padding-left: 1rem;
-		list-style: square;
+		padding-left: 1.2rem;
+		list-style: '❖ ';
+		font-family: var(--ui-font-hand);
+		font-size: 1.2rem;
+		line-height: 1.9;
+		color: var(--ui-text-1);
 	}
 </style>

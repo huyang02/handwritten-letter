@@ -124,15 +124,35 @@ export function charsPerPage(paper: Paper): number {
 	const aspect = ASPECT[paper.id] ?? 1.5
 	const charW = fontSize // width%
 	const charH = fontSize / aspect // height%
+	let capacity: number
 	if (vertical) {
 		const cols = Math.floor(region.w / linePitch)
 		const rowsPerCol = Math.floor(region.h / charH)
-		return Math.max(1, cols * rowsPerCol)
+		capacity = cols * rowsPerCol
 	} else {
 		const rows = Math.floor(region.h / linePitch)
 		const charsPerRow = Math.floor(region.w / charW)
-		return Math.max(1, rows * charsPerRow)
+		capacity = rows * charsPerRow
 	}
+	// subtract chars that would fall in avoid regions (conservative: count grid
+	// cells overlapping each avoid rect), so the page estimate matches the
+	// real per-character layout that skips avoid areas.
+	for (const a of paper.avoid) {
+		// overlap of avoid rect with the writing region
+		const ox = Math.max(0, Math.min(a.x + a.w, region.x + region.w) - Math.max(a.x, region.x))
+		const oy = Math.max(0, Math.min(a.y + a.h, region.y + region.h) - Math.max(a.y, region.y))
+		if (ox <= 0 || oy <= 0) continue
+		if (vertical) {
+			const avoidCols = Math.ceil(ox / linePitch)
+			const avoidRows = Math.ceil(oy / charH)
+			capacity -= avoidCols * avoidRows
+		} else {
+			const avoidRows = Math.ceil(oy / linePitch)
+			const avoidCols = Math.ceil(ox / charW)
+			capacity -= avoidRows * avoidCols
+		}
+	}
+	return Math.max(1, capacity)
 }
 
 /** Max sheets a letter may span. */

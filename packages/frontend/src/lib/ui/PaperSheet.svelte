@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getPaper, type Rect } from '$lib/papers'
+	import { getPaper, MAX_PAGES, type Rect } from '$lib/papers'
 
 	interface Props {
 		paper?: string
@@ -138,7 +138,8 @@
 	}
 
 	// use corrected pagination
-	let pagesPlaced = $derived(layoutAll())
+	// hard cap: never render more than MAX_PAGES sheets (text beyond is dropped)
+	let pagesPlaced = $derived(layoutAll().slice(0, MAX_PAGES))
 </script>
 
 <!--
