@@ -1,0 +1,34 @@
+# 生产部署 compose（一瞬筏改编版）
+# 在宝塔服务器上：git clone 本仓库后，docker compose -f docker-compose.prod.yaml up -d
+services:
+  redis:
+    image: valkey/valkey:7-alpine
+    # 仅内存存储，不落盘（阅后即焚语义）
+    command: valkey-server --save "" --appendonly no
+    tmpfs:
+      - /data
+    restart: unless-stopped
+
+  app:
+    # 用本地代码构建（含全部改编：字体/信纸/古风UI/一瞬筏）
+    build: .
+    depends_on:
+      - redis
+    environment:
+      # Redis 连接（compose 内部网络）
+      REDIS: "redis://redis/"
+      # 单条密信大小上限。服务器小建议 1-2 MiB
+      SIZE_LIMIT: "2 MiB"
+      # 最大查看次数 / 最长有效时间（分钟）
+      MAX_VIEWS: "100"
+      MAX_EXPIRATION: "360"
+      # 允许高级设置和文件上传
+      ALLOW_ADVANCED: "true"
+      ALLOW_FILES: "true"
+      # 站点标题（也可不设，前端默认"一瞬筏"）
+      THEME_PAGE_TITLE: "一瞬筏"
+      VERBOSITY: "warn"
+    # 内部 8000，由宝塔 nginx 反代到 80/443
+    ports:
+      - "127.0.0.1:8080:8000"
+    restart: unless-stopped
