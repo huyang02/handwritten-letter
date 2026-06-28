@@ -17,11 +17,9 @@ cryptgeon 自带的 Dockerfile 会**同时构建前端（你的改编版）和�
 
 ---
 
-## 第一步：宝塔装 Docker 管理器
+## 第一步：确认 Docker 可用
 
-1. 登录宝塔面板 → **软件商店**
-2. 搜索 **Docker管理器** → 安装
-3. 装好后，宝塔会自动配置好 docker + docker-compose
+新版宝塔面板已内置 Docker 管理，无需额外安装插件。
 
 > 验证：宝塔终端执行 `docker --version` 和 `docker compose version`，都有输出即可。
 
