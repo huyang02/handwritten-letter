@@ -16,7 +16,7 @@
 	import Result, { type NoteResult } from '$lib/ui/NoteResult.svelte'
 	import Switch from '$lib/ui/Switch.svelte'
 	import TextArea from '$lib/ui/TextArea.svelte'
-	import { DEFAULT_PAPER, INPUT_BG, getPaper, type PaperId } from '$lib/papers'
+	import { DEFAULT_PAPER, INPUT_BG, MAX_PAGES, charsPerPage, getPaper, type PaperId } from '$lib/papers'
 	import { Adapters, API, PayloadToLargeError, type FileDTO, type Note } from 'cryptgeon/shared'
 
 	let note: Note = $state({
@@ -36,6 +36,13 @@
 	let isPasting = $state(false)
 	let paper: PaperId = $state(DEFAULT_PAPER)
 	let activePaper = $derived(getPaper(paper))
+	// page count for the current text on the chosen paper; capped at MAX_PAGES
+	let pageCount = $derived(
+		note.contents && !isFile
+			? Math.max(1, Math.ceil(note.contents.length / charsPerPage(activePaper)))
+			: 1,
+	)
+	let tooLong = $derived(!isFile && pageCount > MAX_PAGES)
 	// Two-step flow for text notes: 0 = pick paper, 1 = write. File mode skips picking.
 	let step = $state(0)
 
@@ -131,6 +138,8 @@
 
 	async function submit(e: SubmitEvent) {
 		e.preventDefault()
+		// guard: enforce 1-3 page limit on text notes
+		if (!isFile && tooLong) return
 		try {
 			loading = $t('common.encrypting')
 
@@ -223,12 +232,19 @@
 					/>
 					{#if note.contents}
 						<div class="live-preview">
-							<small class="preview-label">预览 · {activePaper.name}</small>
+							<small class="preview-label">
+								预览 · {activePaper.name}
+								<span class="page-count" class:over={tooLong}>（第 {Math.min(pageCount, MAX_PAGES)} / {MAX_PAGES} 页）</span>
+							</small>
 							<PaperSheet paper={paper} text={note.contents} />
-							<div class="more-hint" aria-hidden="true">
-								<span>︿</span>
-								<small>下方仍有纸</small>
-							</div>
+							{#if tooLong}
+								<p class="error-text page-warn">字数超过 {MAX_PAGES} 页，请精简后再寄出。</p>
+							{:else}
+								<div class="more-hint" aria-hidden="true">
+									<span>︿</span>
+									<small>下方仍有纸</small>
+								</div>
+							{/if}
 						</div>
 					{/if}
 				{/if}
@@ -256,7 +272,7 @@
 				<div class="tr">
 					<small>{$t('common.max')}: <MaxSize /> </small>
 					<br />
-					<Button type="submit">{$t('common.create')}</Button>
+					<Button type="submit" disabled={tooLong}>{$t('common.create')}</Button>
 				</div>
 			</div>
 
@@ -311,6 +327,22 @@
 		letter-spacing: 0.2em;
 		color: var(--ui-text-1);
 		margin-bottom: 0.4rem;
+	}
+
+	.page-count {
+		margin-left: 0.5rem;
+		opacity: 0.7;
+	}
+	.page-count.over {
+		color: var(--ui-clr-error);
+		opacity: 1;
+	}
+
+	.page-warn {
+		margin-top: 0.4rem;
+		font-family: var(--ui-font-hand);
+		font-size: 1.1rem;
+		text-align: center;
 	}
 
 	/* "more paper below" cue so the sheet doesn't look cut off */

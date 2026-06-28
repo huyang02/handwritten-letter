@@ -96,6 +96,48 @@ export function getPaper(id: string | undefined | null): Paper {
 	return PAPERS.find((p) => p.id === id) ?? PAPERS.find((p) => p.id === DEFAULT_PAPER)!
 }
 
+// paper image aspect ratios (h/w) — kept in sync with PaperSheet
+const ASPECT: Record<string, number> = {
+	cream: 1620 / 1080,
+	'purple-star': 1024 / 725,
+	'brown-bird': 1542 / 1024,
+	'brown-branch': 800 / 566,
+}
+
+/**
+ * Estimate how many characters fit on one sheet of the given paper.
+ * Mirrors PaperSheet's layout so the page-count limit (1-3 pages) is accurate.
+ * Used by the composer to warn before exceeding MAX_PAGES.
+ */
+export function charsPerPage(paper: Paper): number {
+	const region = paper.write[0]
+	const vertical = paper.direction === 'vertical'
+	const ls = paper.lines
+	const linePitch =
+		ls.length >= 2
+			? [...ls].sort((a, b) => a - b).reduce((s, y, i, arr) => (i ? s + y - arr[i - 1] : 0), 0) /
+				(ls.length - 1)
+			: vertical
+				? 8.5
+				: 5.5
+	const fontSize = linePitch * 0.62
+	const aspect = ASPECT[paper.id] ?? 1.5
+	const charW = fontSize // width%
+	const charH = fontSize / aspect // height%
+	if (vertical) {
+		const cols = Math.floor(region.w / linePitch)
+		const rowsPerCol = Math.floor(region.h / charH)
+		return Math.max(1, cols * rowsPerCol)
+	} else {
+		const rows = Math.floor(region.h / linePitch)
+		const charsPerRow = Math.floor(region.w / charW)
+		return Math.max(1, rows * charsPerRow)
+	}
+}
+
+/** Max sheets a letter may span. */
+export const MAX_PAGES = 3
+
 /**
  * Short, evocative letter-writing vignettes. One is picked at random to fade
  * in beside the sheet on the pick-a-paper page.
