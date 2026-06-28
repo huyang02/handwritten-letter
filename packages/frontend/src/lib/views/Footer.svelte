@@ -9,7 +9,7 @@
 	<ThemeToggle />
 	<nav>
 		{#if $status?.theme_home_link !== false}
-			<a href="/">首页</a>
+			<a href="/" onclick={() => (window.location.href = '/')}>选纸</a>
 		{/if}
 		<a href="/about">关于</a>
 		{#if $status?.imprint_url}

@@ -13,7 +13,6 @@
 		{:else if $status.theme_image}
 			<img alt="logo" src={$status.theme_image} />
 		{:else}
-			<h1 class="logo-text">一瞬筏</h1>
 		{/if}
 	</a>
 </header>
@@ -30,6 +29,19 @@
 	}
 
 	img {
+		object-fit: contain;
+	}
+
+	.logo-wrap {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.8rem;
+	}
+
+	.logo-icon {
+		width: 3.5rem;
+		height: 3.5rem;
 		object-fit: contain;
 	}
 
@@ -55,6 +67,11 @@
 
 		.logo-text {
 			font-size: 3rem;
+		}
+
+		.logo-icon {
+			width: 2.4rem;
+			height: 2.4rem;
 		}
 	}
 

@@ -38,7 +38,7 @@ export const PAPERS: Paper[] = [
 	{
 		id: 'cream',
 		name: '素笺',
-		img: '/papers/paper-1-cream.png',
+		img: '/papers/paper-1-cream.webp',
 		textColor: '#3a2e1f',
 		direction: 'horizontal',
 		theme: '净纸无饰，留白如初。',
@@ -49,7 +49,7 @@ export const PAPERS: Paper[] = [
 	{
 		id: 'purple-star',
 		name: '星笺',
-		img: '/papers/paper-2-purple-star.png',
+		img: '/papers/paper-2-purple-star.jpg',
 		textColor: '#3a2e1f',
 		direction: 'horizontal',
 		theme: '淡紫框缘，星叶缀角，清雅含蓄。',
