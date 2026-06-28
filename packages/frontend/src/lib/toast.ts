@@ -24,7 +24,8 @@ function notifyFN(message: string, type: NotifyType = NotifyType.Success) {
 			'--toastBarHeight': '0.25rem',
 			'--toastMinHeight': 'auto',
 			'--toastMsgPadding': '0.5rem',
-			'--toastBorderRadius': '0',
+			'--toastBorderRadius': 'var(--ui-border-radius)',
+			'--toastMsgFont': 'var(--ui-font-hand)',
 		},
 	}
 

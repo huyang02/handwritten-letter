@@ -29,31 +29,40 @@
 	}
 </script>
 
-<TextInput
-	type="text"
-	readonly
-	label={$t('common.share_link')}
-	value={url}
-	copy
-	data-testid="share-link"
-/>
+<div class="result-card">
+	<TextInput
+		type="text"
+		readonly
+		label={$t('common.share_link')}
+		value={url}
+		copy
+		data-testid="share-link"
+	/>
 
-<div>
-	<QR value={url} />
+	<div class="qr-wrap">
+		<QR value={url} />
+	</div>
+
+	{#if $status?.theme_new_note_notice}
+		<p>
+			{@html $t('home.new_note_notice')}
+		</p>
+	{/if}
+	<br />
+	<Button onclick={reset}>{$t('home.new_note')}</Button>
 </div>
 
-{#if $status?.theme_new_note_notice}
-	<p>
-		{@html $t('home.new_note_notice')}
-	</p>
-{/if}
-<br />
-<Button onclick={reset}>{$t('home.new_note')}</Button>
-
 <style>
-	div {
-		width: min(12rem, 100%);
+	.result-card {
+		border: 2px solid var(--ui-bg-2);
+		border-radius: var(--ui-border-radius);
+		background: var(--ui-bg-0-85);
+		padding: 1.2rem;
 		margin-top: 1rem;
-		margin-bottom: 1rem;
+	}
+
+	.qr-wrap {
+		width: min(12rem, 100%);
+		margin: 1rem auto;
 	}
 </style>

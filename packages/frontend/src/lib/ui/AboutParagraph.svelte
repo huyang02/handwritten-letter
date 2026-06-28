@@ -10,7 +10,7 @@
 </script>
 
 <p>
-	<b>▶ {title}</b>
+	<b>❖ {title}</b>
 	{@render children?.()}
 </p>
 
@@ -18,6 +18,10 @@
 	b {
 		display: block;
 		margin-bottom: 0.25rem;
+		color: var(--ui-clr-primary);
+		font-family: var(--ui-font-hand);
+		font-size: 1.3rem;
+		font-weight: normal;
 	}
 
 	p > :global(span) {
