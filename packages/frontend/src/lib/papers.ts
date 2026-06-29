@@ -20,6 +20,8 @@ export type Rect = { x: number; y: number; w: number; h: number }
 export type Paper = {
 	id: PaperId
 	name: string
+	/** optional display-only english subtitle (defaults to id when unset) */
+	nameEn?: string
 	img: string
 	textColor: string
 	direction: PaperDirection
@@ -30,6 +32,14 @@ export type Paper = {
 	avoid: Rect[]
 	/** ruling line y-positions (% of height); empty = use default pitch */
 	lines: number[]
+	/**
+	 * Font-size scale relative to linePitch. Default 0.62 keeps the original
+	 * size. INCREASE to make glyphs bigger WITHOUT touching positions:
+	 * linePitch (hence every x/y coordinate and chars-per-page) is unaffected,
+	 * only how large each glyph is drawn within its cell. Stay < ~0.85 to avoid
+	 * spilling into the next row.
+	 */
+	fontScale: number
 }
 
 export const DEFAULT_PAPER: PaperId = 'cream'
@@ -45,6 +55,7 @@ export const PAPERS: Paper[] = [
 		write: [{ x: 10.6, y: 7.8, w: 79.2, h: 85 }],
 		avoid: [],
 		lines: [],
+		fontScale: 0.7,
 	},
 	{
 		id: 'purple-star',
@@ -53,13 +64,15 @@ export const PAPERS: Paper[] = [
 		textColor: '#3a2e1f',
 		direction: 'horizontal',
 		theme: '淡紫框缘，星叶缀角，清雅含蓄。',
-		write: [{ x: 13.8, y: 11.9, w: 73.4, h: 80.2 }],
+		write: [{ x: 13.8, y: 10.9, w: 73.4, h: 80.2 }],
 		avoid: [],
-		lines: [16.8, 22.5, 27.9, 33.4, 39.2, 44.7, 50, 55.8, 61.4, 66.8, 72.4, 78.2, 83.6, 89],
+		lines: [15.8, 21.5, 26.9, 32.4, 38.2, 43.7, 49, 54.8, 60.4, 65.8, 71.4, 77.2, 82.6, 88],
+		fontScale: 0.72,
 	},
 	{
 		id: 'brown-bird',
 		name: '萌犬笺',
+		nameEn: 'puppy',
 		img: '/papers/paper-3-brown-bird.png',
 		textColor: '#3a2e1f',
 		direction: 'horizontal',
@@ -71,6 +84,7 @@ export const PAPERS: Paper[] = [
 			{ x: 18.1, y: 64.7, w: 20.7, h: 18.4 },
 		],
 		lines: [],
+		fontScale: 0.82,
 	},
 	{
 		id: 'brown-branch',
@@ -82,6 +96,7 @@ export const PAPERS: Paper[] = [
 		write: [{ x: 14.7, y: 12.4, w: 70.5, h: 75.3 }],
 		avoid: [{ x: 58.9, y: 64.3, w: 27.6, h: 24.2 }],
 		lines: [],
+		fontScale: 0.62,
 	},
 ]
 

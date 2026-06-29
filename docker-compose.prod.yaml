@@ -10,8 +10,8 @@ services:
     restart: unless-stopped
 
   app:
-    # 用本地代码构建（含全部改编：字体/信纸/古风UI/一瞬筏）
-    build: .
+    # 服务器不构建，直接用本地构建好、上传导入的镜像 yishunfa:latest
+    image: yishunfa:latest
     depends_on:
       - redis
     environment:
@@ -28,7 +28,7 @@ services:
       # 站点标题（也可不设，前端默认"一瞬筏"）
       THEME_PAGE_TITLE: "一瞬筏"
       VERBOSITY: "warn"
-    # 内部 8000，由宝塔 nginx 反代到 80/443
+    # 内部 8000，映射到宿主 8181，由宝塔 nginx 反代到 80/443
     ports:
-      - "127.0.0.1:8080:8000"
+      - "127.0.0.1:8181:8000"
     restart: unless-stopped

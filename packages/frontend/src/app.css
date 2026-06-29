@@ -197,3 +197,69 @@ hr {
 p {
 	margin: 0;
 }
+
+/*
+ * ───────────────────────────────────────────────────────────────────────────
+ * MOBILE ADAPTATION (≤ 30rem / 480px).
+ * Every rule here is scoped to small screens ONLY. Desktop layout (>480px) is
+ * never touched. Fixes: text/elements overflowing the viewport, overlap with
+ * the fixed footer, the toast being too wide, and cramped controls.
+ * NOTE: the stationery glyph positions use %/cqw and scale proportionally,
+ * so they are unaffected here — only UI chrome is adjusted.
+ * ───────────────────────────────────────────────────────────────────────────
+ */
+@media screen and (max-width: 30rem) {
+	/* keep everything inside the viewport; no horizontal scroll */
+	html,
+	body {
+		overflow-x: hidden;
+		/* dvh = dynamic viewport height: tracks the address bar so the page
+		   fills the screen without the white gap at top/bottom on mobile. */
+		min-height: 100dvh;
+	}
+
+	/* shrink the base font so the whole letter UI scales down together */
+	body {
+		font-size: 16px;
+		/* cover the safe-area (notch / gesture bar) so the paper background
+		   bleeds fully to the screen edges instead of leaving a white strip. */
+		padding-left: env(safe-area-inset-left);
+		padding-right: env(safe-area-inset-right);
+	}
+
+	/* the textarea height calc also needs dvh on mobile */
+	.box {
+		min-height: min(calc(100dvh - 30rem), 20rem);
+	}
+
+	/* a touch less side padding + room for the fixed footer */
+	main {
+		padding: 0.75rem !important;
+		padding-bottom: 5rem !important;
+	}
+
+	/* prevent wide content (URLs, code) from forcing the page wider */
+	main :where(p, div, span, code, pre) {
+		max-width: 100%;
+		overflow-wrap: break-word;
+		word-break: break-word;
+	}
+
+	/* inputs / textareas never exceed the column */
+	textarea,
+	input {
+		max-width: 100%;
+	}
+
+	/* toast notifications fit the narrow screen */
+	:global(.._toastItem) {
+		max-width: calc(100vw - 1.5rem) !important;
+		width: calc(100vw - 1.5rem) !important;
+		margin: 0 auto !important;
+	}
+
+	/* buttons: a little more vertical air so they don't hug neighbours */
+	:global(button) {
+		margin-top: 0.4rem;
+	}
+}

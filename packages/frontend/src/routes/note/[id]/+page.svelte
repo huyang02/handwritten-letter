@@ -63,13 +63,14 @@
 			switch (data.meta.type) {
 				case 'text':
 					note = {
-						meta: { type: 'text' },
+						// 保留后端返回的完整 meta（含 paper 信纸字段），不要重建
+						meta: data.meta,
 						contents: await Adapters.Text.decrypt(data.contents, key),
 					}
 					break
 				case 'file':
 					note = {
-						meta: { type: 'file' },
+						meta: data.meta,
 						contents: await Adapters.Files.decrypt(data.contents, key),
 					}
 					break

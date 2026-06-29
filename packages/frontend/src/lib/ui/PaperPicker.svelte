@@ -97,7 +97,7 @@
 							</div>
 							<h2 class="title">
 								{paper.name}
-								<span class="title-en">{paper.id}</span>
+								<span class="title-en">{paper.nameEn ?? paper.id}</span>
 							</h2>
 							<p class="theme">{paper.theme}</p>
 							<p class="story">{stories[i]}</p>
@@ -390,13 +390,18 @@
 	@media screen and (max-width: 40rem) {
 		.slide {
 			flex-direction: column;
-			justify-content: center;
+			justify-content: flex-start;
 			padding-bottom: 4rem;
 		}
 		.left,
 		.right {
 			flex: 0 0 auto;
 			width: 100%;
+		}
+		/* tuck the sheet right under the title text instead of vertically
+		   centering, so it sits higher and clears the 01/04 dock below. */
+		.right {
+			align-items: flex-start;
 		}
 		.index {
 			font-size: 3rem;
@@ -407,6 +412,14 @@
 		.dock {
 			flex-wrap: wrap;
 			justify-content: center;
+		}
+		/* small screens: shrink the preview sheet further so it never overlaps
+		   the 01/04 dock, and push the dock down toward the very bottom. */
+		.sheet-img {
+			max-height: 38vh;
+		}
+		.dock {
+			bottom: 2rem;
 		}
 	}
 </style>

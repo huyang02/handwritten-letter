@@ -26,7 +26,10 @@
 	})
 
 	// font size (% of paper WIDTH). char height ~ fontSize (in height% it's fontSize/aspect).
-	let fontSize = $derived(+(linePitch * 0.62).toFixed(2))
+	// Uses each paper's own fontScale so glyph size is tunable per-sheet WITHOUT
+	// touching any coordinate: linePitch (→ positions, chars-per-page) stays fixed,
+	// only the rendered glyph size within its cell changes.
+	let fontSize = $derived(+(linePitch * (sheet.fontScale ?? 0.62)).toFixed(2))
 
 	const ASPECT: Record<string, number> = {
 		cream: 1620 / 1080,
@@ -108,28 +111,34 @@
 			}
 		} else {
 			let row = 0
+			// Latin glyphs are narrower than CJK — render them on a tighter step so
+			// English text doesn't look overly spaced. CJK keeps its full grid step
+			// (charW), so all Chinese positions/line-breaks are unchanged.
+			const stepOf = (ch: string) => (/[A-Za-z0-9.,;:'"!?()\- ]/.test(ch) ? charW * 0.5 : charW)
 			outerH: while (idx < chars.length) {
 				const cy = region.y + row * linePitch
 				// stop when the full row (glyph sits at row bottom) would exceed region
 				if (cy + linePitch > region.y + region.h) break
-				let col = 0
+				let cursor = region.x
 				while (idx < chars.length) {
-					const cx = region.x + col * charW
-					if (cx + charW > region.x + region.w) {
+					const ch = chars[idx]
+					const step = stepOf(ch)
+					const cx = cursor
+					// wrap when the NEXT cell would exceed the writing region
+					if (cx + step > region.x + region.w) {
 						row++
 						continue outerH
 					}
-					const ch = chars[idx]
 					if (ch === '\n') {
 						idx++
 						row++
 						continue outerH
 					}
-					if (!inAvoid(cx, cy, charW, charH)) {
+					if (!inAvoid(cx, cy, step, charH)) {
 						// sit the glyph on the ruling line: top = row bottom - char height
 						placed.push({ ch, x: cx, y: cy + linePitch - charH })
 					}
-					col++
+					cursor += step
 					idx++
 				}
 			}
@@ -173,6 +182,8 @@
 		flex-direction: column;
 		gap: 1rem;
 		width: 100%;
+		/* breathing room before the copy/button row so it's not glued to the sheet */
+		margin-bottom: 1.5rem;
 	}
 
 	.sheet {
