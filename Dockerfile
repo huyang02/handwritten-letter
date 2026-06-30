@@ -52,6 +52,10 @@ timeout = 60
 low-speed-limit = 10
 EOF
 
+# rsproxy 是国内源,绕过 daemon 代理(否则 SSL 握手大量失败)
+ENV no_proxy="rsproxy.cn,127.0.0.1,localhost"
+ENV NO_PROXY="rsproxy.cn,127.0.0.1,localhost"
+
 # ---- 第 1 层：只编译依赖（命中缓存后几乎不再变化）----
 COPY packages/backend/Cargo.toml packages/backend/Cargo.lock ./
 RUN mkdir -p src && \
