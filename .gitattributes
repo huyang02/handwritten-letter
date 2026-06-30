@@ -1,2 +1,2 @@
-*.afdesign filter=lfs diff=lfs merge=lfs -text
-test/assets/** filter=lfs diff=lfs merge=lfs -text
+# 不使用 Git LFS —— afdesign 文件很小(最大 603K),直接存进 git。
+# (Gitee 免费版不支持 LFS,之前误配 LFS 导致推送失败,已移除)
