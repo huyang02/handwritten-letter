@@ -16,7 +16,8 @@
 	import Result, { type NoteResult } from '$lib/ui/NoteResult.svelte'
 	import Switch from '$lib/ui/Switch.svelte'
 	import TextArea from '$lib/ui/TextArea.svelte'
-	import { DEFAULT_PAPER, INPUT_BG, MAX_PAGES, charsPerPage, getPaper, type PaperId } from '$lib/papers'
+	import { DEFAULT_PAPER, INPUT_BG, MAX_PAGES, getPaper, type PaperId } from '$lib/papers'
+	import { layoutPage } from '$lib/paper-layout'
 	import { Adapters, API, PayloadToLargeError, type FileDTO, type Note } from 'cryptgeon/shared'
 
 	let note: Note = $state({
@@ -36,12 +37,25 @@
 	let isPasting = $state(false)
 	let paper: PaperId = $state(DEFAULT_PAPER)
 	let activePaper = $derived(getPaper(paper))
-	// page count for the current text on the chosen paper; capped at MAX_PAGES
-	let pageCount = $derived(
-		note.contents && !isFile
-			? Math.max(1, Math.ceil(note.contents.length / charsPerPage(activePaper)))
-			: 1,
-	)
+	// page count for the current text on the chosen paper.
+	// Computed by ACTUALLY laying the text out with the same geometry the
+	// renderer uses (paper-layout.ts), so this number — and the tooLong flag
+	// derived from it — are identical to what is drawn on screen: every
+	// hand-typed '\n', the CJK/Latin step difference, and wrapping around
+	// ornaments are all accounted for. No formula approximation, so the
+	// "exceeds 3 pages" warning can never disagree with the rendered sheets.
+	let pageCount = $derived.by(() => {
+		if (!note.contents || isFile) return 1
+		const chars = note.contents.replace(/\r/g, '').split('')
+		let idx = 0
+		let pages = 0
+		let guard = 0
+		while (idx < chars.length && guard++ < MAX_PAGES + 1) {
+			idx = layoutPage(activePaper, chars, idx).nextIdx
+			pages++
+		}
+		return Math.max(1, pages)
+	})
 	let tooLong = $derived(!isFile && pageCount > MAX_PAGES)
 	// Two-step flow for text notes: 0 = pick paper, 1 = write. File mode skips picking.
 	let step = $state(0)

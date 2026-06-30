@@ -14,8 +14,18 @@
 	let idx = $state(Math.max(0, PAPERS.findIndex((p) => p.id === value)))
 	let current = $derived(PAPERS[idx])
 
-	// each paper gets a stable random story on mount
-	let stories = $state(PAPERS.map(() => LETTER_STORIES[Math.floor(Math.random() * LETTER_STORIES.length)]))
+	// each paper gets a stable random story on mount.
+	// Shuffle once and take one per paper WITHOUT replacement, so the four
+	// sheets never show the same story (and refresh still feels random).
+	function shuffledStories(): string[] {
+		const pool = [...LETTER_STORIES]
+		for (let i = pool.length - 1; i > 0; i--) {
+			const j = Math.floor(Math.random() * (i + 1))
+			;[pool[i], pool[j]] = [pool[j], pool[i]]
+		}
+		return pool
+	}
+	let stories = $state(shuffledStories().slice(0, PAPERS.length))
 
 	function goto(n: number) {
 		const len = PAPERS.length

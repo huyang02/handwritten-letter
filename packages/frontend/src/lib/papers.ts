@@ -111,65 +111,6 @@ export function getPaper(id: string | undefined | null): Paper {
 	return PAPERS.find((p) => p.id === id) ?? PAPERS.find((p) => p.id === DEFAULT_PAPER)!
 }
 
-// paper image aspect ratios (h/w) — kept in sync with PaperSheet
-const ASPECT: Record<string, number> = {
-	cream: 1620 / 1080,
-	'purple-star': 1024 / 725,
-	'brown-bird': 1542 / 1024,
-	'brown-branch': 800 / 566,
-}
-
-/**
- * Estimate how many characters fit on one sheet of the given paper.
- * Mirrors PaperSheet's layout so the page-count limit (1-3 pages) is accurate.
- * Used by the composer to warn before exceeding MAX_PAGES.
- */
-export function charsPerPage(paper: Paper): number {
-	const region = paper.write[0]
-	const vertical = paper.direction === 'vertical'
-	const ls = paper.lines
-	const linePitch =
-		ls.length >= 2
-			? [...ls].sort((a, b) => a - b).reduce((s, y, i, arr) => (i ? s + y - arr[i - 1] : 0), 0) /
-				(ls.length - 1)
-			: vertical
-				? 8.5
-				: 5.5
-	const fontSize = linePitch * 0.62
-	const aspect = ASPECT[paper.id] ?? 1.5
-	const charW = fontSize // width%
-	const charH = fontSize / aspect // height%
-	let capacity: number
-	if (vertical) {
-		const cols = Math.floor(region.w / linePitch)
-		const rowsPerCol = Math.floor(region.h / charH)
-		capacity = cols * rowsPerCol
-	} else {
-		const rows = Math.floor(region.h / linePitch)
-		const charsPerRow = Math.floor(region.w / charW)
-		capacity = rows * charsPerRow
-	}
-	// subtract chars that would fall in avoid regions (conservative: count grid
-	// cells overlapping each avoid rect), so the page estimate matches the
-	// real per-character layout that skips avoid areas.
-	for (const a of paper.avoid) {
-		// overlap of avoid rect with the writing region
-		const ox = Math.max(0, Math.min(a.x + a.w, region.x + region.w) - Math.max(a.x, region.x))
-		const oy = Math.max(0, Math.min(a.y + a.h, region.y + region.h) - Math.max(a.y, region.y))
-		if (ox <= 0 || oy <= 0) continue
-		if (vertical) {
-			const avoidCols = Math.ceil(ox / linePitch)
-			const avoidRows = Math.ceil(oy / charH)
-			capacity -= avoidCols * avoidRows
-		} else {
-			const avoidRows = Math.ceil(oy / linePitch)
-			const avoidCols = Math.ceil(ox / charW)
-			capacity -= avoidRows * avoidCols
-		}
-	}
-	return Math.max(1, capacity)
-}
-
 /** Max sheets a letter may span. */
 export const MAX_PAGES = 3
 
@@ -186,4 +127,10 @@ export const LETTER_STORIES: string[] = [
 	'寒夜灯下，研墨展笺。千言万语，皆付此一纸。',
 	'春去秋来，又是一年。遥祝安康，勿念。',
 	'此心耿耿，欲言又止。且将心事，尽付鸿雁。',
+	'尺素频传，未敢稍怠。惟愿远方，岁岁清安。',
+	'风过檐角，忽忆旧时月色。遥问故人，别来无恙？',
+	'灯花落尽，墨痕未干。所思千万缕，尽在这三两行。',
+	'江南又绿，北地犹寒。望君添衣，莫负春光。',
+	'世事如潮，此心不移。纵隔山河，亦如对坐。',
+	'执笔迟迟，落墨匆匆。惟愿读信之人，眉眼含笑。',
 ]
