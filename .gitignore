@@ -9,3 +9,6 @@ target
 # Testing
 test-results
 tmp
+
+# local pnpm cache (should never be committed)
+.pnpm-store/

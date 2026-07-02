@@ -1,4 +1,4 @@
-# 生产部署 compose（一瞬筏改编版）
+# 生产部署 compose（一瞬笺改编版）
 # 在宝塔服务器上：git clone 本仓库后，docker compose -f docker-compose.prod.yaml up -d
 services:
   redis:
@@ -25,8 +25,8 @@ services:
       # 允许高级设置和文件上传
       ALLOW_ADVANCED: "true"
       ALLOW_FILES: "true"
-      # 站点标题（也可不设，前端默认"一瞬筏"）
-      THEME_PAGE_TITLE: "一瞬筏"
+      # 站点标题（也可不设，前端默认"一瞬笺"）
+      THEME_PAGE_TITLE: "一瞬笺"
       VERBOSITY: "warn"
     # 内部 8000，映射到宿主 8181，由宝塔 nginx 反代到 80/443
     ports:

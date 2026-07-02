@@ -1,4 +1,4 @@
-# 一瞬筏 · 宝塔部署方案（Linux + Docker + 域名 HTTPS）
+# 一瞬笺 · 宝塔部署方案（Linux + Docker + 域名 HTTPS）
 
 > 适用于：宝塔面板 Linux 服务器 / Docker 一键部署 / 域名 + Let's Encrypt 免费 SSL
 

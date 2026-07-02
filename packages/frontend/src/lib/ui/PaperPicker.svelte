@@ -14,6 +14,22 @@
 	let idx = $state(Math.max(0, PAPERS.findIndex((p) => p.id === value)))
 	let current = $derived(PAPERS[idx])
 
+	// --- seamless infinite carousel ---
+	// Render N+2 slides: [clone(last), ...real(0..N-1), clone(first)].
+	// `pos` is the physical reel position (0..N+1); real papers sit at pos 1..N.
+	// Swiping past the end lands on a clone; once the slide animation finishes we
+	// silently (no transition) snap `pos` back to the matching real paper, so the
+	// loop looks continuous.
+	const N = PAPERS.length
+	let pos = $state(idx + 1) // start on the real paper (offset by the leading clone)
+	let noTrans = $state(false) // disable transition only during the silent snap-back
+	// ordered slide list with cloned boundaries
+	let slides = $derived([PAPERS[N - 1], ...PAPERS, PAPERS[0]])
+	// which real paper a slide slot maps to (for rendering keys/text)
+	function paperAt(slot: number) {
+		return slides[slot]
+	}
+
 	// each paper gets a stable random story on mount.
 	// Shuffle once and take one per paper WITHOUT replacement, so the four
 	// sheets never show the same story (and refresh still feels random).
@@ -25,17 +41,48 @@
 		}
 		return pool
 	}
-	let stories = $state(shuffledStories().slice(0, PAPERS.length))
+	let stories = $state(shuffledStories().slice(0, N))
 
+	// move by delta; wrap is handled after landing on a clone (see settle).
 	function goto(n: number) {
-		const len = PAPERS.length
-		idx = Math.max(0, Math.min(len - 1, n))
+		// clamp-free: just move pos; clones handle the visual loop
+		const target = n + 1 // +1 for leading clone offset
+		if (target < 0 || target > N + 1) return
+		pos = target
+		idx = ((target - 1) % N + N) % N
 	}
 	function next() {
-		goto(idx + 1)
+		pos += 1
+		if (pos > N) {
+			// landed on trailing clone (first paper visual).
+			// Defer idx update to the silent snap so the LEFT text block doesn't
+			// re-render mid-slide (which caused the visible "text jump").
+			scheduleSnap(1, 0) // snap to real pos 1, set idx to first paper
+		} else {
+			idx = pos - 1
+		}
 	}
 	function prev() {
-		goto(idx - 1)
+		pos -= 1
+		if (pos < 1) {
+			// landed on leading clone (last paper visual).
+			scheduleSnap(N, N - 1) // snap to real pos N, set idx to last paper
+		} else {
+			idx = pos - 1
+		}
+	}
+	// after the slide transition ends, turn off the transition and move pos to
+	// the real paper so the next swipe animates from the right place. idx is
+	// updated at the SAME instant as the snap so the text-block swap happens
+	// behind the (disabled) transition — invisible to the user.
+	function scheduleSnap(realPos: number, realIdx: number) {
+		setTimeout(() => {
+			noTrans = true
+			pos = realPos
+			idx = realIdx
+			// re-enable transition on the next frame
+			setTimeout(() => (noTrans = false), 30)
+		}, 720) // match CSS transition duration (700ms) + small buffer
 	}
 
 	// wheel -> switch whole slide (one notch = one paper), throttled.
@@ -93,28 +140,29 @@
 	role="region"
 	aria-label="选择信纸，滚动或左右键切换"
 >
-	<!-- horizontal reel: each paper = one full-width slide -->
-	<div class="reel" style="transform: translateX(-{idx * 100}%);">
-		{#each PAPERS as paper, i (paper.id)}
-			<section class="slide" class:active={i === idx}>
+	<!-- horizontal reel: infinite carousel with cloned boundaries -->
+	<div class="reel" class:notrans={noTrans} style="transform: translateX(-{pos * 100}%);">
+		{#each slides as paper, i (paper.id + '-' + i)}
+			{@const realIdx = PAPERS.findIndex((p) => p.id === paper.id)}
+			<section class="slide" class:active={i === pos}>
 				<!-- LEFT 40%: big index + title + theme + story -->
 				<div class="left">
-					{#if i === idx}
+					{#if i === pos}
 						<div class="text-block" in:fly={{ x: -30, duration: 600 }}>
 							<div class="index">
-								{String(i + 1).padStart(2, '0')}
-								<span class="of">/ {String(PAPERS.length).padStart(2, '0')}</span>
+								{String(realIdx + 1).padStart(2, '0')}
+								<span class="of">/ {String(N).padStart(2, '0')}</span>
 							</div>
 							<h2 class="title">
 								{paper.name}
 								<span class="title-en">{paper.nameEn ?? paper.id}</span>
 							</h2>
 							<p class="theme">{paper.theme}</p>
-							<p class="story">{stories[i]}</p>
+							<p class="story">{stories[realIdx] ?? ''}</p>
 						</div>
 					{:else}
 						<div class="text-block placeholder">
-							<div class="index muted">{String(i + 1).padStart(2, '0')}</div>
+							<div class="index muted">{String(realIdx + 1).padStart(2, '0')}</div>
 							<h2 class="title muted">{paper.name}</h2>
 						</div>
 					{/if}
@@ -125,8 +173,8 @@
 					<button
 						type="button"
 						class="frame"
-						class:active={i === idx}
-						aria-pressed={i === idx}
+						class:active={i === pos}
+						aria-pressed={i === pos}
 						onclick={choose}
 					>
 						<img class="sheet-img" src={paper.img} alt={paper.name} draggable="false" />
@@ -141,7 +189,7 @@
 	<footer class="dock">
 		<div class="pageno">
 			<span class="cur">{String(idx + 1).padStart(2, '0')}</span>
-			<span class="tot">/ {String(PAPERS.length).padStart(2, '0')}</span>
+			<span class="tot">/ {String(N).padStart(2, '0')}</span>
 		</div>
 
 			<div class="dots">
@@ -180,6 +228,10 @@
 		height: 100%;
 		transition: transform 700ms cubic-bezier(0.65, 0, 0.35, 1);
 		will-change: transform;
+	}
+	/* disable transition for the silent snap-back after looping past a clone */
+	.reel.notrans {
+		transition: none;
 	}
 
 	/* each slide = one full viewport */

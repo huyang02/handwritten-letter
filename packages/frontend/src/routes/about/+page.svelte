@@ -3,14 +3,14 @@
 </script>
 
 <svelte:head>
-	<title>关于 · 一瞬筏</title>
+	<title>关于 · 一瞬笺</title>
 </svelte:head>
 
 <section class="content">
-	<h1>关于 一瞬筏</h1>
+	<h1>关于 一瞬笺</h1>
 
 	<p>
-		<i>一瞬筏</i> 是一个阅后即焚的加密书信分享服务——把你想说的话写在古风信纸上，像寄出一封手写信。
+		<i>一瞬笺</i> 是一个阅后即焚的加密书信分享服务——把你想说的话写在古风信纸上，像寄出一封手写信。
 		参考自开源项目 <a href="https://github.com/cupcakearmy/cryptgeon" target="_blank" rel="noopener noreferrer"><i>Cryptgeon</i></a>。
 	</p>
 

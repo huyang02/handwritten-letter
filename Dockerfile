@@ -1,14 +1,17 @@
-# syntax=docker/dockerfile:1
 # =============================================================================
 # 国内网络加速构建：
 #   1) Docker 拉基础镜像走的是 docker.io，需要在 daemon.json 里配置
 #      "registry-mirrors" 加速（见同目录 README / 构建说明）。
 #   2) npm/pnpm 用 npmmirror，apk 用 aliyun，cargo 用 sjtug sparse 镜像。
 #   3) Rust 依赖单独分层缓存，改源码不必重编所有 crate。
+#   4) 国内源全部绕过 daemon 代理(no_proxy)，否则代理会干扰国内直连。
 # =============================================================================
 
 # ----------------------------- FRONTEND -------------------------------------
 FROM node:22-slim AS client
+# 国内源绕过 daemon 代理(放最前，确保 pnpm install 直连 npmmirror)
+ENV no_proxy="rsproxy.cn,registry.npmmirror.com,npmmirror.com,mirrors.aliyun.com,127.0.0.1,localhost"
+ENV NO_PROXY="rsproxy.cn,registry.npmmirror.com,npmmirror.com,mirrors.aliyun.com,127.0.0.1,localhost"
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 RUN npm config set registry https://registry.npmmirror.com && \
@@ -33,7 +36,9 @@ RUN sed -i 's/dl-cdn.alpinelinux.org/mirrors.aliyun.com/g' /etc/apk/repositories
 
 # cargo 使用 rsproxy（字节跳动）镜像，经实测最稳定（sjtug/ustc/tuna 常超时）
 # 同时加长超时与重试，提高在弱网/代理下的成功率
-RUN mkdir -p /usr/local/cargo && cat >> /usr/local/cargo/config.toml <<'EOF'
+# no_proxy 内联到 RUN 里（不加 ENV，避免破坏 apk 层缓存）
+RUN no_proxy="rsproxy.cn,127.0.0.1,localhost" NO_PROXY="rsproxy.cn,127.0.0.1,localhost" \
+    mkdir -p /usr/local/cargo && cat >> /usr/local/cargo/config.toml <<'EOF'
 [source.crates-io]
 replace-with = "rsproxy-sparse"
 
@@ -52,13 +57,10 @@ timeout = 60
 low-speed-limit = 10
 EOF
 
-# rsproxy 是国内源,绕过 daemon 代理(否则 SSL 握手大量失败)
-ENV no_proxy="rsproxy.cn,127.0.0.1,localhost"
-ENV NO_PROXY="rsproxy.cn,127.0.0.1,localhost"
-
 # ---- 第 1 层：只编译依赖（命中缓存后几乎不再变化）----
 COPY packages/backend/Cargo.toml packages/backend/Cargo.lock ./
-RUN mkdir -p src && \
+RUN no_proxy="rsproxy.cn,127.0.0.1,localhost" NO_PROXY="rsproxy.cn,127.0.0.1,localhost" \
+    mkdir -p src && \
     echo 'fn main() { println!("stub"); }' > src/main.rs && \
     RUSTFLAGS="-Ctarget-feature=-crt-static" cargo build --release && \
     rm -rf src target/release/cryptgeon target/release/deps/cryptgeon* target/release/.fingerprint/cryptgeon*

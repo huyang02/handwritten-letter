@@ -1,6 +1,6 @@
 <div align="center">
 
-# 一瞬筏 · Handwritten Letter
+# 一瞬笺 · Handwritten Letter
 
 **古风水墨书信化的阅后即焚密信**
 
@@ -9,7 +9,7 @@
 </div>
 
 <p align="center">
-  <img src="design/introduce.png" alt="一瞬筏首页" width="720" />
+  <img src="design/introduce.png" alt="一瞬笺首页" width="720" />
 </p>
 
 <p align="center">
@@ -28,7 +28,7 @@
 
 ## 这是什么
 
-**一瞬筏**是基于 [cryptgeon](https://github.com/cupcakearmy/cryptgeon)(开源阅后即焚便签分享服务)的**古风改编版**。
+**一瞬笺**是基于 [cryptgeon](https://github.com/cupcakearmy/cryptgeon)(开源阅后即焚便签分享服务)的**古风改编版**。
 
 原版是「青色科技 + 等宽字体」的极客工具风;本作把它改造成**水墨书信**——你选一张信纸,手写一段话,生成一封密信链接发给对方。对方打开后,看到的是**像在宣纸上手写**的呈现,读完即焚。
 
