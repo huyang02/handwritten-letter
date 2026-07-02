@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { fly } from 'svelte/transition'
 	import { onMount } from 'svelte'
 
 	import { LETTER_STORIES, PAPERS, type PaperId } from '$lib/papers'
@@ -23,6 +22,9 @@
 	const N = PAPERS.length
 	let pos = $state(idx + 1) // start on the real paper (offset by the leading clone)
 	let noTrans = $state(false) // disable transition only during the silent snap-back
+	// pending silent snap-back target position, executed on transitionend
+	let pendingSnap: number | null = null
+	let reel: HTMLDivElement // bound to .reel for forced reflow during snap
 	// ordered slide list with cloned boundaries
 	let slides = $derived([PAPERS[N - 1], ...PAPERS, PAPERS[0]])
 	// which real paper a slide slot maps to (for rendering keys/text)
@@ -55,9 +57,7 @@
 		pos += 1
 		if (pos > N) {
 			// landed on trailing clone (first paper visual).
-			// Defer idx update to the silent snap so the LEFT text block doesn't
-			// re-render mid-slide (which caused the visible "text jump").
-			scheduleSnap(1, 0) // snap to real pos 1, set idx to first paper
+			scheduleSnap(1) // snap pos back to real 1 after the transition ends
 		} else {
 			idx = pos - 1
 		}
@@ -66,23 +66,42 @@
 		pos -= 1
 		if (pos < 1) {
 			// landed on leading clone (last paper visual).
-			scheduleSnap(N, N - 1) // snap to real pos N, set idx to last paper
+			scheduleSnap(N) // snap pos back to real N after the transition ends
 		} else {
 			idx = pos - 1
 		}
 	}
-	// after the slide transition ends, turn off the transition and move pos to
-	// the real paper so the next swipe animates from the right place. idx is
-	// updated at the SAME instant as the snap so the text-block swap happens
-	// behind the (disabled) transition — invisible to the user.
-	function scheduleSnap(realPos: number, realIdx: number) {
-		setTimeout(() => {
-			noTrans = true
-			pos = realPos
-			idx = realIdx
-			// re-enable transition on the next frame
-			setTimeout(() => (noTrans = false), 30)
-		}, 720) // match CSS transition duration (700ms) + small buffer
+	// When we land on a clone we don't snap back on a guessed timer — we record
+	// the target position and wait for the slide's CSS transition to actually
+	// finish (transitionend), then snap `pos` with the transition disabled. idx
+	// is updated at the snap so the LEFT text block reflects the real paper.
+	function scheduleSnap(realPos: number) {
+		pendingSnap = realPos
+	}
+	// fired by the reel's transitionend: if a snap-back is pending, execute it
+	// with the transition disabled so the teleport is invisible. Only act on the
+	// reel's OWN transform transition (child elements also fire transitionend
+	// which bubbles up — ignore those). The snap is done entirely via direct DOM
+	// manipulation to guarantee ordering: class off → forced reflow → transform
+	// change, all synchronously, so the browser never animates the multi-page jump.
+	function onReelTransitionEnd(e: TransitionEvent) {
+		// only the reel's transform transition matters
+		if (e.target !== reel || e.propertyName !== 'transform') return
+		if (pendingSnap === null) return
+		const realPos = pendingSnap
+		pendingSnap = null
+		// at the snap, also update idx so the LEFT text block matches the real paper
+		idx = realPos - 1
+		// disable transition + jump, in one synchronous block with a forced reflow
+		reel.style.transition = 'none'
+		reel.style.transform = `translateX(-${realPos * 100}%)`
+		void reel.offsetHeight // force the style to compute synchronously
+		pos = realPos
+		// re-enable transition after the browser has painted the jump
+		requestAnimationFrame(() => {
+			reel.style.transition = ''
+			noTrans = false
+		})
 	}
 
 	// wheel -> switch whole slide (one notch = one paper), throttled.
@@ -141,31 +160,41 @@
 	aria-label="选择信纸，滚动或左右键切换"
 >
 	<!-- horizontal reel: infinite carousel with cloned boundaries -->
-	<div class="reel" class:notrans={noTrans} style="transform: translateX(-{pos * 100}%);">
+	<div
+		bind:this={reel}
+		class="reel"
+		class:notrans={noTrans}
+		style="transform: translateX(-{pos * 100}%);"
+		ontransitionend={onReelTransitionEnd}
+	>
 		{#each slides as paper, i (paper.id + '-' + i)}
 			{@const realIdx = PAPERS.findIndex((p) => p.id === paper.id)}
 			<section class="slide" class:active={i === pos}>
 				<!-- LEFT 40%: big index + title + theme + story -->
+				<!-- Always render the full text block for every slide (no {#if} swap),
+				     so the silent snap-back never destroys/recreates it and the fly-in
+				     animation never replays. Active vs. muted is pure CSS. -->
 				<div class="left">
-					{#if i === pos}
-						<div class="text-block" in:fly={{ x: -30, duration: 600 }}>
-							<div class="index">
-								{String(realIdx + 1).padStart(2, '0')}
-								<span class="of">/ {String(N).padStart(2, '0')}</span>
-							</div>
-							<h2 class="title">
-								{paper.name}
-								<span class="title-en">{paper.nameEn ?? paper.id}</span>
-							</h2>
-							<p class="theme">{paper.theme}</p>
-							<p class="story">{stories[realIdx] ?? ''}</p>
+					<div class="text-block" class:active={i === pos}>
+						<div class="index">
+							{String(realIdx + 1).padStart(2, '0')}
+							<span class="of">/ {String(N).padStart(2, '0')}</span>
 						</div>
-					{:else}
-						<div class="text-block placeholder">
-							<div class="index muted">{String(realIdx + 1).padStart(2, '0')}</div>
-							<h2 class="title muted">{paper.name}</h2>
-						</div>
-					{/if}
+						<h2 class="title">
+							{paper.name}
+							<span class="title-en">{paper.nameEn ?? paper.id}</span>
+						</h2>
+						<p class="theme">{paper.theme}</p>
+						<p class="story">
+							{#each [...(stories[realIdx] ?? '')] as ch, j}
+								<span
+									class="char"
+									class:animate={i >= 1 && i <= N}
+									style="animation-delay:{j * 80}ms;"
+								>{ch}</span>
+							{/each}
+						</p>
+					</div>
 				</div>
 
 				<!-- RIGHT 60%: the image IS the select button (hover shows prompt, click selects) -->
@@ -206,7 +235,7 @@
 		</footer>
 	</div>
 
-	<style>
+<style>
 	.viewport {
 		position: fixed;
 		inset: 0;
@@ -257,6 +286,15 @@
 
 	.text-block {
 		max-width: 24rem;
+	}
+	/* non-active slides render muted (replaces the old placeholder/muted swap) */
+	.text-block:not(.active) {
+		opacity: 0.35;
+	}
+	/* on inactive slides, hide the extra detail so only the index+title read */
+	.text-block:not(.active) .theme,
+	.text-block:not(.active) .story {
+		display: none;
 	}
 
 	.index {
@@ -312,12 +350,25 @@
 		padding-top: 1.2rem;
 		border-top: 1px solid var(--ui-bg-2);
 	}
-
-	.placeholder {
-		opacity: 0.35;
+	/* per-character float-up fade-in. Only REAL slides (1..N) animate; the cloned
+	   boundary slides (0 and N+1) render static so the 04↔01 snap doesn't replay
+	   the animation a second time on the clone. */
+	.story .char {
+		display: inline-block;
 	}
-	.muted {
-		color: var(--ui-text-1);
+	.story .char.animate {
+		opacity: 0;
+		animation: char-float-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+	}
+	@keyframes char-float-up {
+		from {
+			opacity: 0;
+			transform: translateY(0.6em);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
 	}
 
 	/* RIGHT 60% */
