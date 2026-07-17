@@ -8,6 +8,13 @@
 		/>
 		<meta name="theme-color" content="#e1dbcf" />
 
+		<!-- 浏览器标签页图标 (favicon)。
+		     必须放在初始 HTML 里，Safari(Mac/iOS) 标签页不会等 JS 动态注入的 <link rel=icon>。
+		     theme_favicon 为空时用默认 /favicon.png (见 +layout.svelte 兜底)。 -->
+		<link rel="icon" href="/favicon.png" />
+		<link rel="icon" type="image/png" sizes="200x200" href="/favicon.png" />
+		<link rel="shortcut icon" href="/favicon.png" />
+
 		<!-- iOS「添加到主屏幕」: 图标 / 状态栏 / 标题。
 		     apple-touch-icon 用现有 favicon.png(200x200 RGBA)，iOS 会自动圆角裁切。
 		     status-bar-style=black-translucent 让状态栏融入纸纹背景（viewport-fit=cover 已配）。 -->
