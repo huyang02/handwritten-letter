@@ -9,6 +9,7 @@
 		"check": "svelte-check --tsconfig tsconfig.json",
 		"licenses": "license-checker-rseidelsohn --summary > licenses.csv",
 		"locale:download": "node scripts/locale.js",
+		"fonts:subset": "node scripts/fonts-subsets.mjs",
 		"test:prepare": "pnpm run build"
 	},
 	"type": "module",

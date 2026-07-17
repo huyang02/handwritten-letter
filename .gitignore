@@ -12,3 +12,7 @@ tmp
 
 # local pnpm cache (should never be committed)
 .pnpm-store/
+
+# 字体原始 TTF（pyftsubset 输入源，3.88MB，按需重新下载，不入库）
+# critical.woff2(产物)会被提交，TTF 只是切子集的原料
+packages/frontend/static/fonts/src/

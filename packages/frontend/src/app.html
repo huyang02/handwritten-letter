@@ -8,8 +8,21 @@
 		/>
 		<meta name="theme-color" content="#e1dbcf" />
 
-		<!-- 钟齐志莽行书 self-hosted woff2 (SIL OFL). Loaded early so glyphs swap in fast. -->
-		<link rel="stylesheet" href="/fonts.css" />
+		<!-- iOS「添加到主屏幕」: 图标 / 状态栏 / 标题。
+		     apple-touch-icon 用现有 favicon.png(200x200 RGBA)，iOS 会自动圆角裁切。
+		     status-bar-style=black-translucent 让状态栏融入纸纹背景（viewport-fit=cover 已配）。 -->
+		<link rel="apple-touch-icon" href="/favicon.png" />
+		<link rel="apple-touch-icon" sizes="180x180" href="/favicon.png" />
+		<link rel="apple-touch-icon" sizes="200x200" href="/favicon.png" />
+		<meta name="apple-mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+		<meta name="apple-mobile-web-app-title" content="一瞬笺" />
+
+		<!-- 钟齐志莽行书 self-hosted woff2 (SIL OFL).
+		     两阶段加载·第一阶段: 仅首屏 critical 子集，渲染阻塞，首屏零闪烁。
+		     第二阶段(critical+common 后台预取)由 src/lib/fonts.ts 在 load 后触发。
+		     生僻字仍按 unicode-range 从 /fonts.css 按需取。重跑: pnpm fonts:subset -->
+		<link rel="stylesheet" href="/fonts-critical.css" />
 
 		%sveltekit.head%
 	</head>

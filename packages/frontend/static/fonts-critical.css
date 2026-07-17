@@ -1,0 +1,12 @@
+/* 钟齐志莽行书 / Zhi Mang Xing — 首屏 critical 子集 (AUTO-GENERATED).
+   仅含首屏文案字形，由 pyftsubset 从原始 TTF 切出。渲染阻塞加载，首屏零闪烁。
+   请勿手改；改首屏文案请编辑 scripts/fonts-subsets.mjs 后重跑 `pnpm fonts:subset`。
+   Source: Google Fonts (SIL OFL 1.1). font-display: swap. */
+
+@font-face {
+  font-family: 'Zhi Mang Xing';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/fonts/critical.woff2) format('woff2');
+}

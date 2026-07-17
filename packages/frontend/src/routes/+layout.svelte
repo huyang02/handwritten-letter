@@ -6,6 +6,7 @@
 	import '../app.css'
 
 	import { init as initStores, status } from '$lib/stores/status'
+	import { initFontStaging } from '$lib/fonts'
 	import Footer from '$lib/views/Footer.svelte'
 	import Header from '$lib/views/Header.svelte'
 	interface Props {
@@ -16,6 +17,8 @@
 
 	onMount(() => {
 		initStores()
+		// 钟齐志莽行书·第二阶段：load 后后台预取 common 子集（首屏只加载了 critical）。
+		initFontStaging()
 	})
 </script>
 
