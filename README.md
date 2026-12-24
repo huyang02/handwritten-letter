@@ -4,6 +4,8 @@
 
 **古风水墨书信化的阅后即焚密信**
 
+![screenshot](./screenshot.png)
+
 让接收方像在阅读一封手写信
 
 </div>
